@@ -333,4 +333,18 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--pmd":
         pmd_main()
     else:
-        App().mainloop()
+        try:
+            App().mainloop()
+        except Exception:
+            import traceback
+            log = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "crash.log")
+            with open(log, "w", encoding="utf-8") as f:
+                f.write(traceback.format_exc())
+            try:
+                import ctypes
+                ctypes.windll.user32.MessageBoxW(
+                    0, "Ошибка запуска. Подробности в crash.log рядом с программой.",
+                    "IPA Installer", 0x10)
+            except Exception:
+                pass
+            raise
