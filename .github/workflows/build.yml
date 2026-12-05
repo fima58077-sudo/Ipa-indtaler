@@ -1,0 +1,26 @@
+name: Build EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install deps
+        run: pip install pymobiledevice3 paramiko pyinstaller
+
+      - name: Build exe
+        run: pyinstaller --onefile --noconsole --name IPAInstaller --collect-all pymobiledevice3 --collect-submodules pymobiledevice3 --copy-metadata pymobiledevice3 --collect-all paramiko ipa_installer.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IPAInstaller
+          path: dist/IPAInstaller.exe
